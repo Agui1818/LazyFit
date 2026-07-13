@@ -15,6 +15,8 @@ const EXERCISES = {
   '高抬腿':   { emoji: '🦵', reps: '30秒 × 4组', met: 8.0, min: 4, knee: true, jump: true },
   '开合跳':   { emoji: '⚡', reps: '30次 × 3组', met: 8.5, min: 5, knee: true, jump: true },
   '臀桥':     { emoji: '🌉', reps: '15次 × 3组', met: 4.0, min: 5 },
+  '踩单车':   { emoji: '🚴', reps: '骑行 20 分钟', met: 6.8, min: 20, alias: ['骑单车', '骑车', '单车'] },
+  '跑步':     { emoji: '🏃', reps: '慢跑 15 分钟', met: 8.3, min: 15, knee: true, jump: true, alias: ['慢跑', '晨跑', '夜跑'] },
 };
 const DEFAULT_WEIGHT = 60;
 const DAILY_TASK_COUNT = 3;
@@ -333,7 +335,9 @@ function handleVoiceText(text, isError, isDemo = false) {
 
   const hits = [];
   dayData.tasks.forEach(t => {
-    if (!t.done && text.includes(t.name)) { t.done = true; hits.push(t.name); }
+    if (t.done) return;
+    const names = [t.name, ...((EXERCISES[t.name] || {}).alias || [])];
+    if (names.some(n => text.includes(n))) { t.done = true; hits.push(t.name); }
   });
   if (/全部|都做完|都完成/.test(text)) {
     dayData.tasks.forEach(t => { if (!t.done) { t.done = true; hits.push(t.name); } });
